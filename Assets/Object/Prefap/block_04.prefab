@@ -110,6 +110,7 @@ MonoBehaviour:
   boardPos: {x: 0, y: 0}
   species: 0
   fall: 0
+  isMoved: 1
 --- !u!114 &3591331732029111731
 MonoBehaviour:
   m_ObjectHideFlags: 0

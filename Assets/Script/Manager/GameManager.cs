@@ -4,8 +4,9 @@ using UnityEngine;
 /// <summary>
 /// 0.wait 1.select 2.move 3.destroy 4.respawn 5.fall 6.check
 /// </summary>
+
 public enum GameState
-{
+{  
     wait,
     select,
     trySwap,
@@ -29,7 +30,7 @@ public class GameManager : MonoBehaviour
     private bool isMatched;
 
     /// <summary>
-    ///  wait, select, move, destroy, settle, check
+    ///  wait, select, trySwap, destroy, settle, check
     /// </summary>
     public void ChangeGameState(GameState _state)
     {
@@ -138,17 +139,17 @@ public class GameManager : MonoBehaviour
         ChangeGameState(GameState.trySwap);
         isMatched = _result;
 
-        GameObject _block1  = boardManager.GetBlock(SelectBlockPos);
-        GameObject _block2  = boardManager.GetBlock(SelectBlockPos + Diff);
+        GameObject block1  = boardManager.GetBlock(SelectBlockPos);
+        GameObject block2  = boardManager.GetBlock(SelectBlockPos + Diff);
 
         if (isMatched)
         {
-            boardManager.BlockSwap(SelectBlockPos, Diff);
-            blockManager.PlaySwap(_block1, _block2);
+            boardManager.BlockSwap(SelectBlockPos, block2.GetComponent<Block>().boardPos);
+            blockManager.PlaySwap(block1, block2);
         }
         else
         {
-            blockManager.PlaySnapBack(_block1, _block2);
+            blockManager.PlaySnapBack(block1, block2);
         }
     }
 

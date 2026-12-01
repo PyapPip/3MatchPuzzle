@@ -4,14 +4,22 @@ using UnityEngine;
 public class BoardManager : MonoBehaviour
 {
     public GameObject[,] BoardData; //y x
-    public int[,,] levelData = 
+    public int[,,] levelData =
         new int[1, 5, 5]{
             {
+                /*
                 { 0, 1, 2, 1, 0},
                 { 1, 2, 0, 2, 3},
                 { 3, 0, 3, 3, 1},
                 { 3, 2, 0, 2 ,1},
                 { 0, 3, 2, 1, 0}
+                */
+
+                { 3, 1, 1, 2, 3 },
+        { 1, 1, 0, 2, 1 },
+        { 2, 2, 3, 1, 3 },
+        { 0, 3, 1, 0, 2 },
+        { 3, 1, 0, 0, 1 }
             }
         };
 
@@ -20,8 +28,8 @@ public class BoardManager : MonoBehaviour
     [SerializeField] private GameObject cameraObject;
     [SerializeField] private FXManager fxManager;
 
-    private int mapWidth;       //x 길이
-    private int mapHeight;      //y 길이
+    public int mapWidth;       //x 길이
+    public int mapHeight;      //y 길이
 
     private bool[,] matchedBlocks;                  //y x
     private int speciesKind;        
@@ -37,6 +45,10 @@ public class BoardManager : MonoBehaviour
     public void InitBoard()
     {
         //죽은 보드인지 확인 후 처리하는 함수 있을 예정
+        if (DeadBoardCheck())
+        {
+            ReArrangeBoard();
+        }
 
         countMatchedBlock = null;
         matchedBlocks = null;   
@@ -50,7 +62,6 @@ public class BoardManager : MonoBehaviour
                 BoardData[y, x].GetComponent<Block>().isMoved = false;
             }
         }
-
     }
 
     //스왑 시도
@@ -78,12 +89,10 @@ public class BoardManager : MonoBehaviour
     }
 
     //실제 블럭 스왑
-    public void BlockSwap(Vector2Int _selectBlockPos, Vector2Int _dir)
+    public void BlockSwap(Vector2Int _targetPos, Vector2Int _swapPos)
     {
-        Vector2Int targetBlock = _selectBlockPos + _dir;
-
-        (BoardData[_selectBlockPos.y, _selectBlockPos.x], BoardData[targetBlock.y, targetBlock.x])
-            = (BoardData[targetBlock.y, targetBlock.x], BoardData[_selectBlockPos.y, _selectBlockPos.x]);
+        (BoardData[_targetPos.y, _targetPos.x], BoardData[_swapPos.y, _swapPos.x])
+            = (BoardData[_swapPos.y, _swapPos.x], BoardData[_targetPos.y, _targetPos.x]);
     }
 
     //매치 확인
@@ -295,8 +304,6 @@ public class BoardManager : MonoBehaviour
             }
         }
 
-        InitBoard();
-
         bool matchResult = MatchCheck(virtualMap);
 
         if(matchResult)
@@ -334,9 +341,10 @@ public class BoardManager : MonoBehaviour
         }
 
         cameraObject.transform.position = new Vector3(_levelData.GetLength(2) / 2, -_levelData.GetLength(1) / 2, -1);
+
     }
 
-
+    //죽은 보드 확인
     private bool DeadBoardCheck()
     {
         List<Vector2Int> needCheckBlockList = new List<Vector2Int>();
@@ -348,6 +356,7 @@ public class BoardManager : MonoBehaviour
                 if(BoardData[y, x].GetComponent<Block>().isMoved)
                 {
                     needCheckBlockList.Add(new Vector2Int(x, y));
+                    BoardData[y, x].GetComponent<Block>().isMoved = false;
                 }
             }
         }
@@ -359,14 +368,14 @@ public class BoardManager : MonoBehaviour
             if (blockPos.x > 0 && TrySwap(blockPos, Vector2Int.left))
             {
                 return false;
-            }
+            }       
             if (blockPos.x < mapWidth - 1 && TrySwap(blockPos, Vector2Int.right))
             {
                 return false;
             }
             if (blockPos.y > 0 && TrySwap(blockPos, Vector2Int.down))
             {
-                return false;
+                return false;   
             }
             if (blockPos.y < mapHeight - 1 && TrySwap(blockPos, Vector2Int.up))
             {
@@ -375,6 +384,33 @@ public class BoardManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    private void ReArrangeBoard()
+    {
+        //보드 재배치 로직 구현
+        //예: 블록을 무작위로 섞거나 새로운 블록을 생성하여 보드를 채움
+        for (int y = mapHeight - 1; y >= 0; y--)
+        {
+            for (int x = mapWidth - 1; x >= 0; x--)
+            {
+                int randomIdx = Random.Range(0, y * mapWidth + x + 1);
+                (BoardData[y, x], BoardData[randomIdx / mapWidth, randomIdx % mapWidth]) =
+                    (BoardData[randomIdx / mapWidth, randomIdx % mapWidth], BoardData[y, x]);
+            }
+        }
+
+        for (int y = 0; y < mapHeight; y++)
+        {
+            for(int x = 0; x < mapWidth; x++)
+            {
+                GameObject block = BoardData[y, x];
+                block.GetComponent<Block>().boardPos = new Vector2Int(x, y);
+                block.GetComponent<Block>().fall = 0;
+                block.GetComponent<Block>().isMoved = true;
+                block.transform.position = new Vector2(x, -y);
+            }
+        }
     }
 
 
