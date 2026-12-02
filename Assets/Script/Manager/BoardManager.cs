@@ -338,27 +338,18 @@ public class BoardManager : MonoBehaviour
     //죽은 보드 확인
     public void DeadBoardCheck()
     {
-        List<Vector2Int> needCheckBlockList = new List<Vector2Int>();
-
         for (int y = 0; y < mapHeight; y++)
         {
             for (int x = 0; x < mapWidth; x++)
             {
-                needCheckBlockList.Add(new Vector2Int(x, y));
-            }
-        }
-
-        for (int i = 0; i < needCheckBlockList.Count; i++)
-        {
-            Vector2Int blockPos = needCheckBlockList[i];
-            // 필요한 작업 수행     
-            if (blockPos.x < mapWidth - 1 && TrySwap(blockPos, Vector2Int.right))
-            {
-                return;
-            }
-            if (blockPos.y < mapHeight - 1 && TrySwap(blockPos, Vector2Int.up))
-            {
-                return;
+                if (x < mapWidth - 1 && TrySwap(new Vector2Int(x, y), Vector2Int.right))
+                {
+                    return;
+                }
+                if (y < mapHeight - 1 && TrySwap(new Vector2Int(x, y), Vector2Int.up))
+                {
+                    return;
+                }
             }
         }
 
@@ -391,6 +382,8 @@ public class BoardManager : MonoBehaviour
                 block.transform.position = new Vector2(x, -y);
             }
         }
+
+        gameManager.ChangeGameState(GameState.check);
     }
 }
 
