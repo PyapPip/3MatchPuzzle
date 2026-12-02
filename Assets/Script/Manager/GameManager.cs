@@ -79,8 +79,20 @@ public class GameManager : MonoBehaviour
                 }
             case GameState.check:
                 {
-                    boardManager.NowBoardCheck();
-                    boardManager.DeadBoardCheck();
+                    if(boardManager.NowBoardCheck())
+                    {
+                        ChangeGameState(GameState.destroy);
+                        break;
+                    }
+                    
+                    if(boardManager.DeadBoardCheck())
+                    {
+                        boardManager.ReArrangeBoardAsync();
+                        break;
+                    }
+
+                    ChangeGameState(GameState.wait);
+
                     break;
                 }
             case GameState.debug:

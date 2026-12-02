@@ -283,7 +283,7 @@ public class BoardManager : MonoBehaviour
     }
 
     //게임 상태가 check일때 호출되는 함수. 현재 보드에서 매치가 가능한지 확인
-    public void NowBoardCheck()
+    public bool NowBoardCheck()
     {
         int[,] virtualMap = new int[mapHeight, mapWidth];
 
@@ -295,18 +295,7 @@ public class BoardManager : MonoBehaviour
             }
         }
 
-        bool matchResult = MatchCheck(virtualMap);
-
-        if (matchResult)
-        {
-            gameManager.ChangeGameState(GameState.destroy);
-            return;
-        }
-
-        else
-        {
-            gameManager.ChangeGameState(GameState.wait);
-        }
+        return MatchCheck(virtualMap); 
     }
 
 
@@ -336,28 +325,30 @@ public class BoardManager : MonoBehaviour
     }
 
     //죽은 보드 확인
-    public void DeadBoardCheck()
+    public bool DeadBoardCheck()
     {
         for (int y = 0; y < mapHeight; y++)
         {
             for (int x = 0; x < mapWidth; x++)
             {
-                if (x < mapWidth - 1 && TrySwap(new Vector2Int(x, y), Vector2Int.right))
+                if (x < mapWidth - 1 && 
+                    TrySwap(new Vector2Int(x, y), Vector2Int.right))
                 {
-                    return;
+                    return false;
                 }
-                if (y < mapHeight - 1 && TrySwap(new Vector2Int(x, y), Vector2Int.up))
+                if (y < mapHeight - 1 &&
+                    TrySwap(new Vector2Int(x, y), Vector2Int.up))
                 {
-                    return;
+                    return false;
                 }
             }
         }
 
         Debug.Log("DeadBoard");
-        ReArrangeBoardAsync();
+        return true;
     }
 
-    private void ReArrangeBoardAsync()
+    public void ReArrangeBoardAsync()
     {
         //보드 재배치 로직 구현
         //예: 블록을 무작위로 섞거나 새로운 블록을 생성하여 보드를 채움
