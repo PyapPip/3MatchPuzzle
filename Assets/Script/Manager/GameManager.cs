@@ -13,6 +13,7 @@ public enum GameState
     destroy,
     settle,
     check,
+    reArrange,
     debug
 }
 
@@ -30,7 +31,7 @@ public class GameManager : MonoBehaviour
     private bool isMatched;
 
     /// <summary>
-    ///  wait, select, trySwap, destroy, settle, check
+    ///  wait, select, trySwap, destroy, settle, check, reArrange?
     /// </summary>
     public void ChangeGameState(GameState _state)
     {
@@ -79,22 +80,27 @@ public class GameManager : MonoBehaviour
                 }
             case GameState.check:
                 {
-                    if(boardManager.NowBoardCheck())
+                    if (boardManager.NowBoardCheck())
                     {
                         ChangeGameState(GameState.destroy);
                         break;
                     }
-                    
-                    if(boardManager.DeadBoardCheck())
+
+                    if (boardManager.DeadBoardCheck())
                     {
-                        boardManager.ReArrangeBoardAsync();
+                        ChangeGameState(GameState.reArrange);
                         break;
                     }
 
                     ChangeGameState(GameState.wait);
-
                     break;
                 }
+            case GameState.reArrange:
+                {
+                    boardManager.ReArrangeBoardAsync();
+                    break;
+                }
+
             case GameState.debug:
                 {
                     break;
@@ -187,6 +193,11 @@ public class GameManager : MonoBehaviour
         }
 
         else if (gameState == GameState.settle)
+        {
+            ChangeGameState(GameState.check);
+        }
+
+        else if (gameState == GameState.reArrange)
         {
             ChangeGameState(GameState.check);
         }

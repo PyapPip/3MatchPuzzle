@@ -38,8 +38,8 @@ public class BlockManager : MonoBehaviour
         (_block1.GetComponent<Block>().boardPos, _block2.GetComponent<Block>().boardPos) =
             (_block2.GetComponent<Block>().boardPos, _block1.GetComponent<Block>().boardPos);
 
-        _block1.GetComponent<BlockMove>().MovePlay(BlockMove.BlockAnimState.Swaping, _block2.transform.position);
-        _block2.GetComponent<BlockMove>().MovePlay(BlockMove.BlockAnimState.Swaping, _block1.transform.position);
+        _block1.GetComponent<BlockMove>().MovePlay(BlockMove.BlockAnimState.Swap, _block2.transform.position);
+        _block2.GetComponent<BlockMove>().MovePlay(BlockMove.BlockAnimState.Swap, _block1.transform.position);
     }
 
     public void PlaySnapBack(GameObject _block1, GameObject _block2)
@@ -56,7 +56,7 @@ public class BlockManager : MonoBehaviour
         for (int i = 0; i < _fallBlockList.Count; i++)
         {
             Vector2 targetPos = _fallBlockList[i].GetComponent<Block>().boardPos;
-            targetPos.y *= -1;      
+            targetPos.y *= -1;
             _fallBlockList[i].GetComponent<BlockMove>().MovePlay(BlockMove.BlockAnimState.Fall, targetPos);
         }
 
@@ -66,6 +66,16 @@ public class BlockManager : MonoBehaviour
     {
         moveBlockCount++;
         _block.GetComponent<BlockMove>().MovePlay(BlockMove.BlockAnimState.Destroy, _block.transform.position);
+    }
+
+    public void PlayReArrange(List<GameObject> _reArrangeBlockList)
+    {
+        moveBlockCount = _reArrangeBlockList.Count;
+
+        for (int i = 0; i < _reArrangeBlockList.Count; i++)
+        {
+            _reArrangeBlockList[i].GetComponent<BlockMove>().PlayFadeIn();
+        }
     }
 
     public void BlockMoveEnd()

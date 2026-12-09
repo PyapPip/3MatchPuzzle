@@ -350,8 +350,8 @@ public class BoardManager : MonoBehaviour
 
     public void ReArrangeBoardAsync()
     {
-        //보드 재배치 로직 구현
-        //예: 블록을 무작위로 섞거나 새로운 블록을 생성하여 보드를 채움
+        List<GameObject> reArrangeBlockList = new List<GameObject>();
+
         for (int y = mapHeight - 1; y >= 0; y--)
         {
             for (int x = mapWidth - 1; x >= 0; x--)
@@ -369,12 +369,11 @@ public class BoardManager : MonoBehaviour
             {
                 GameObject block = BoardData[y, x];
                 block.GetComponent<Block>().boardPos = new Vector2Int(x, y);
-                block.GetComponent<Block>().fall = 0;
-                block.transform.position = new Vector2(x, -y);
+                reArrangeBlockList.Add(block);
             }
         }
 
-        gameManager.ChangeGameState(GameState.check);
+        blockManager.PlayReArrange(reArrangeBlockList);
     }
 }
 

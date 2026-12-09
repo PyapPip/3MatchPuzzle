@@ -2,21 +2,28 @@ using UnityEngine;
 
 public class BlockMove : MonoBehaviour
 {
-    private int   moveFrame = 0;                 // 이동하는 데 걸리는 프레임
+    private int   moveFrame = 0;                // 이동하는 데 걸리는 프레임
     private float nowFrame = 0.0f;              // 현재 프레임
-    private float moveSpeed = 0.0f;
     private Vector3 startPos;
     private Vector3 targetPos;
+
+    private float fallSpeed = 0.0f;
+
+    //fadeIn을 위한 변수
+    private Color blockColor;
+    private float fadeInDelay = 0.04f;          //페이드 연출을 몇 초 뒤에 시작할 것인지
+    private float fadeInDuration = 0.25f;       //페이드 인 연출에 걸릴 시간
 
     private BlockAnimState animState = BlockAnimState.Idle; 
 
     public enum BlockAnimState
     {
         Idle,
-        Swaping,
+        Swap,
         Snapback,
         Fall,
-        Destroy
+        Destroy,
+        FadeIn
     }
 
     // Update is called once per frame
@@ -27,7 +34,7 @@ public class BlockMove : MonoBehaviour
 
         switch (animState)
         {
-            case BlockAnimState.Swaping:
+            case BlockAnimState.Swap:
                 {
                     Swaping();
                     return;
@@ -47,15 +54,21 @@ public class BlockMove : MonoBehaviour
                     Destroy();
                     return;
                 }
-        }  
+            case BlockAnimState.FadeIn:
+                {
+                    FadeIn();
+                    return;
+                }
+
+        }
     }
 
     /// <summary>
-    /// 0 = idle 1 = matched 2 = notMatched 3 = falling
+    /// 0.idle  1.swap  2.snapback  3.fall  4.destroy  5.fadeIn(not use this function)
     /// </summary> 
     public void MovePlay(BlockAnimState _moveType, Vector2 _targetPos)
     {
-        if(_moveType == BlockAnimState.Swaping)
+        if(_moveType == BlockAnimState.Swap)
         { moveFrame = 16; }
 
         else if (_moveType == BlockAnimState.Snapback)
@@ -67,6 +80,16 @@ public class BlockMove : MonoBehaviour
         startPos = transform.position;
         targetPos = new Vector3(_targetPos[0], _targetPos[1]);
         animState = _moveType;
+    }
+
+    public void PlayFadeIn()
+    {
+        blockColor = GetComponent<SpriteRenderer>().color;
+
+        blockColor.a = 0;
+        animState = BlockAnimState.FadeIn;
+
+        transform.position = new Vector2 (GetComponent<Block>().boardPos.x, -GetComponent<Block>().boardPos.y);
     }
 
     private void Swaping()
@@ -84,7 +107,7 @@ public class BlockMove : MonoBehaviour
         transform.position = targetPos;
         animState = BlockAnimState.Idle;
         nowFrame = 0.0f;
-        callMoveEnd();
+        CallMoveEnd();
         return;
     }
 
@@ -110,7 +133,7 @@ public class BlockMove : MonoBehaviour
         transform.position = startPos;
         animState = BlockAnimState.Idle;
         nowFrame = 0.0f;
-        callMoveEnd();
+        CallMoveEnd();
         return;
     }
 
@@ -118,20 +141,20 @@ public class BlockMove : MonoBehaviour
     {
         if(this.transform.position != targetPos)
         {
-            moveSpeed += 1;
+            fallSpeed += 1;
               
-            if (moveSpeed > 15)
+            if (fallSpeed > 15)
             {
-                moveSpeed = 15;
+                fallSpeed = 15;
             }
-            transform.position = Vector3.MoveTowards(transform.position, targetPos, Time.deltaTime * moveSpeed);
+            transform.position = Vector3.MoveTowards(transform.position, targetPos, Time.deltaTime * fallSpeed);
             return;
         }
 
-        animState = BlockAnimState.Idle; //check 만들어서 적용 필요
-        moveSpeed = 0;
+        animState = BlockAnimState.Idle;
+        fallSpeed = 0;
         GetComponent<Block>().fall = 0;
-        callMoveEnd();
+        CallMoveEnd();
         return;
     }
 
@@ -144,8 +167,28 @@ public class BlockMove : MonoBehaviour
         this.GetComponent<Animator>().Play("Block_Destroy");
     }
 
+    private void FadeIn()
+    {
+        if (fadeInDelay - Time.deltaTime > 0.0f)
+        {
+            fadeInDelay -= Time.deltaTime;
+            return;
+        }
+
+        if (blockColor.a + (Time.deltaTime / fadeInDuration) < 1.0f)
+        {
+            blockColor.a += (Time.deltaTime / fadeInDuration);
+            return;
+        }
+
+        blockColor.a = 1;
+        CallMoveEnd();
+        return;
+    }
+
+
     //블럭 애니매이션이 끝났을때 호출하기 위한 함수. 애니메이션 이벤트에도 사용.
-    private void callMoveEnd()
+    private void CallMoveEnd()
     {
         GetComponentInParent<BlockManager>().BlockMoveEnd();
     }
